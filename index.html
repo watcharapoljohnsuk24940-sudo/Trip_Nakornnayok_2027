@@ -550,8 +550,8 @@ footer {
     </div>
 
     <p>
-      แตะบนแผนที่เพื่อเลือกพิกัด
-      หรือเพิ่มสถานที่ด้วยตัวเอง
+      เพิ่มสถานที่ด้วยชื่อและลิงก์ Google Maps
+      จากนั้นกดปุ่มนำทางเพื่อเปิดแผนที่
     </p>
 
     <div id="map"></div>
@@ -569,11 +569,14 @@ footer {
     <label for="placeName">ชื่อสถานที่</label>
     <input id="placeName" placeholder="ชื่อสถานที่">
 
-    <label for="placeLat">ละติจูด</label>
-    <input id="placeLat" type="number" step="any" placeholder="เช่น 17.9757">
-
-    <label for="placeLng">ลองจิจูด</label>
-    <input id="placeLng" type="number" step="any" placeholder="เช่น 102.6331">
+    <label for="placeMapUrl">ลิงก์ Google Maps</label>
+    <input
+      id="placeMapUrl"
+      type="url"
+      placeholder="วางลิงก์ https://maps.app.goo.gl/...">
+    <small class="map-note">
+      วิธีคัดลอก: เปิดสถานที่ใน Google Maps → แชร์ → คัดลอกลิงก์
+    </small>
 
     <button class="primary" id="addPlaceButton" onclick="addCustomPlace()">
       + เพิ่มตำแหน่งที่ตั้ง
@@ -690,7 +693,7 @@ async function loadPlacesFromSupabase() {
 
       const { data: places, error } = await supabaseClient
         .from("places")
-        .select("id, name, lat, lng")
+        .select("id, name, lat, lng, map_url")
         .order("id", { ascending:true });
 
       if (error) {
@@ -1431,18 +1434,6 @@ function initMap() {
 
   renderPlaces();
 
-  map.on("click", event => {
-
-    document.getElementById("placeLat").value =
-      event.latlng.lat.toFixed(6);
-
-    document.getElementById("placeLng").value =
-      event.latlng.lng.toFixed(6);
-
-    document.getElementById("placeName").focus();
-
-  });
-
 }
 
 
@@ -1452,9 +1443,38 @@ function initMap() {
 
 function googleMapsUrl(place) {
 
-  return "https://www.google.com/maps/dir/?api=1&destination=" +
-    encodeURIComponent(place.lat + "," + place.lng);
+  if (place.map_url && isValidGoogleMapsUrl(place.map_url)) {
+    return place.map_url.trim();
+  }
 
+  const lat = Number(place.lat);
+  const lng = Number(place.lng);
+
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    return "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent(lat + "," + lng);
+  }
+
+  return "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(place.name || "");
+}
+
+function isValidGoogleMapsUrl(value) {
+  try {
+    const url = new URL(String(value).trim());
+    if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+
+    const host = url.hostname.toLowerCase();
+    return (
+      host === "maps.app.goo.gl" ||
+      host === "goo.gl" ||
+      host === "google.com" ||
+      host.endsWith(".google.com") ||
+      host === "maps.google.com"
+    );
+  } catch (error) {
+    return false;
+  }
 }
 
 
@@ -1467,88 +1487,88 @@ function renderPlaces() {
   if (!map) return;
 
   markers.forEach(marker => map.removeLayer(marker));
-
   markers = [];
 
   const list = document.getElementById("places");
-
   list.innerHTML = "";
 
-  data.places.forEach(place => {
+  const sortedPlaces = [...data.places].sort((a, b) => {
+    const getNumber = name => {
+      const match = String(name || "").match(/^\\s*(\\d+)\\s*[.)-]/);
+      return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+    };
+
+    const numberDiff = getNumber(a.name) - getNumber(b.name);
+    return numberDiff || String(a.name || "").localeCompare(
+      String(b.name || ""), "th"
+    );
+  });
+
+  sortedPlaces.forEach(place => {
 
     const lat = Number(place.lat);
     const lng = Number(place.lng);
+    const hasCoordinates =
+      place.lat !== null && place.lng !== null &&
+      place.lat !== "" && place.lng !== "" &&
+      Number.isFinite(lat) && Number.isFinite(lng) &&
+      lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      return;
+    let marker = null;
+
+    if (hasCoordinates) {
+      marker = L.marker([lat, lng]).addTo(map);
+
+      marker.bindPopup(`
+        <b>${escapeHtml(place.name)}</b><br>
+        <a target="_blank" rel="noopener noreferrer"
+           href="${escapeHtml(googleMapsUrl(place))}">
+           เปิด Google Maps นำทาง
+        </a>
+      `);
+
+      markers.push(marker);
     }
 
-    const marker = L.marker([lat,lng]).addTo(map);
-
-    marker.bindPopup(`
-      <b>${escapeHtml(place.name)}</b><br>
-      <a target="_blank" rel="noopener"
-         href="${googleMapsUrl(place)}">
-         เปิด Google Maps นำทาง
-      </a>
-    `);
-
-    markers.push(marker);
-
     const row = document.createElement("div");
-
     row.className = "item";
 
     const name = document.createElement("span");
-
     name.textContent = place.name;
 
     const view = document.createElement("button");
-
     view.className = "secondary";
     view.textContent = "ดูแผนที่";
+    view.disabled = !hasCoordinates;
+    view.title = hasCoordinates
+      ? "แสดงตำแหน่งบนแผนที่"
+      : "สถานที่นี้มีเฉพาะลิงก์ Google Maps";
 
     view.onclick = () => {
-
-      map.setView([lat,lng], 15);
-
+      if (!hasCoordinates || !marker) return;
+      map.setView([lat, lng], 15);
       marker.openPopup();
-
     };
 
     const edit = document.createElement("button");
-
     edit.className = "secondary";
     edit.textContent = "แก้ไข";
-
     edit.onclick = () => editPlace(place);
 
     const nav = document.createElement("button");
-
     nav.className = "primary";
     nav.textContent = "นำทาง";
-
     nav.onclick = () => {
-
-      window.open(
-        googleMapsUrl(place),
-        "_blank",
-        "noopener"
-      );
-
+      window.open(googleMapsUrl(place), "_blank", "noopener,noreferrer");
     };
 
     const del = document.createElement("button");
-
     del.className = "danger";
     del.textContent = "ลบ";
-
     del.onclick = () => deletePlace(place);
 
     row.append(name, view, edit, nav, del);
-
     list.append(row);
-
   });
 
 }
@@ -1561,65 +1581,40 @@ function renderPlaces() {
 async function addCustomPlace() {
 
   const name = document.getElementById("placeName").value.trim();
+  const mapUrl = document.getElementById("placeMapUrl").value.trim();
 
-  const lat = Number(document.getElementById("placeLat").value);
-
-  const lng = Number(document.getElementById("placeLng").value);
-
-  if (
-    !name ||
-    document.getElementById("placeLat").value.trim() === "" ||
-    document.getElementById("placeLng").value.trim() === "" ||
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lng) ||
-    lat < -90 ||
-    lat > 90 ||
-    lng < -180 ||
-    lng > 180
-  ) {
-
-    alert("กรุณากรอกชื่อสถานที่และพิกัดให้ถูกต้อง");
-
+  if (!name) {
+    alert("กรุณากรอกชื่อสถานที่");
     return;
+  }
 
+  if (!mapUrl || !isValidGoogleMapsUrl(mapUrl)) {
+    alert("กรุณาวางลิงก์ Google Maps ที่ถูกต้อง เช่น https://maps.app.goo.gl/...");
+    return;
   }
 
   const button = document.getElementById("addPlaceButton");
-
   button.disabled = true;
 
   try {
-
     const { error } = await supabaseClient
       .from("places")
-      .insert([
-        {
-          name,
-          lat,
-          lng
-        }
-      ]);
+      .insert([{ name, map_url: mapUrl }]);
 
     if (error) throw error;
 
     document.getElementById("placeName").value = "";
-    document.getElementById("placeLat").value = "";
-    document.getElementById("placeLng").value = "";
+    document.getElementById("placeMapUrl").value = "";
 
     await loadPlacesFromSupabase();
-
     alert("เพิ่มสถานที่เรียบร้อยแล้ว");
 
   } catch (error) {
-
     console.error("Add place failed:", error);
-
-    alert("เพิ่มสถานที่ไม่สำเร็จ:\n" + error.message);
+    alert("เพิ่มสถานที่ไม่สำเร็จ:\\n" + error.message);
 
   } finally {
-
     button.disabled = false;
-
   }
 
 }
@@ -1631,87 +1626,49 @@ async function addCustomPlace() {
 
 async function editPlace(place) {
 
-  const newName = prompt(
-    "แก้ไขชื่อสถานที่",
-    place.name
-  );
-
+  const newName = prompt("แก้ไขชื่อสถานที่", place.name);
   if (newName === null) return;
 
   const name = newName.trim();
-
   if (!name) {
-
     alert("กรุณากรอกชื่อสถานที่");
-
     return;
-
   }
 
-  const newLat = prompt(
-    "แก้ไขละติจูด",
-    place.lat
+  const newMapUrl = prompt(
+    "แก้ไขลิงก์ Google Maps",
+    place.map_url || ""
   );
 
-  if (newLat === null) return;
+  if (newMapUrl === null) return;
 
-  const newLng = prompt(
-    "แก้ไขลองจิจูด",
-    place.lng
-  );
-
-  if (newLng === null) return;
-
-  const lat = Number(newLat);
-  const lng = Number(newLng);
-
-  if (
-    newLat.trim() === "" ||
-    newLng.trim() === "" ||
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lng) ||
-    lat < -90 ||
-    lat > 90 ||
-    lng < -180 ||
-    lng > 180
-  ) {
-
-    alert("พิกัดไม่ถูกต้อง");
-
+  const mapUrl = newMapUrl.trim();
+  if (!mapUrl || !isValidGoogleMapsUrl(mapUrl)) {
+    alert("กรุณากรอกลิงก์ Google Maps ที่ถูกต้อง");
     return;
-
   }
 
   try {
-
     const { error } = await supabaseClient
       .from("places")
-      .update({
-        name,
-        lat,
-        lng
-      })
+      .update({ name, map_url: mapUrl })
       .eq("id", place.id);
 
     if (error) throw error;
 
     await loadPlacesFromSupabase();
-
     alert("แก้ไขสถานที่เรียบร้อยแล้ว");
 
   } catch (error) {
-
     console.error("Update place failed:", error);
-
-    alert("แก้ไขสถานที่ไม่สำเร็จ:\n" + error.message);
-
+    alert("แก้ไขสถานที่ไม่สำเร็จ:\\n" + error.message);
   }
 
 }
 
 
 /* =========================================
-   19. DELETE PLACE FROM SUPABASE
+   19. DELETE PLACE
 ========================================= */
 
 async function deletePlace(place) {
