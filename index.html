@@ -1065,50 +1065,6 @@ async function addTask() {
 
 }
 
-
-/* =========================================
-   11. DOCUMENTS
-========================================= */
-
-function renderDocs() {
-
-  const el = document.getElementById("documentItems");
-
-  el.innerHTML = "";
-
-  data.docs.forEach(doc => {
-
-    const div = document.createElement("div");
-
-    div.className = "item" + (doc.done ? " done" : "");
-
-    const checkbox = document.createElement("input");
-
-    checkbox.type = "checkbox";
-    checkbox.checked = doc.done;
-
-    checkbox.onchange = () => {
-
-      doc.done = checkbox.checked;
-
-      save();
-      renderDocs();
-
-    };
-
-    const span = document.createElement("span");
-
-    span.textContent = doc.name;
-
-    div.append(checkbox, span);
-
-    el.append(div);
-
-  });
-
-}
-
-
 /* =========================================
    12. DASHBOARD
 ========================================= */
