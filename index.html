@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Travel 2027 - Bangkok to Vientiane</title>
+<title>Trip x นครนายก 2027</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="manifest" href="./manifest.json">
@@ -332,9 +332,9 @@ footer {
 <body>
 
 <header>
-  <div class="brand">LUXURY TRAVEL COLLECTION · 2027</div>
-  <h1>Bangkok to Vientiane</h1>
-  <p>17 – 20 มีนาคม 2027 · Laos</p>
+  <div class="brand">Trip x นครนายก · 2027</div>
+  <h1>Bangkok to Nakornnayok</h1>
+  <p>30 – 31 มกราคม 2027 · นครนายก</p>
 </header>
 
 <main class="container">
@@ -357,14 +357,14 @@ footer {
 
     <div class="card">
       <small>วันที่เดินทาง</small>
-      <div class="metric">17–20 <span style="font-size:16px">มีนาคม</span></div>
-      <small>Wednesday – Saturday, 2027</small>
+      <div class="metric">17–20 <span style="font-size:16px">มกราคม</span></div>
+      <small>Saturday – Sunday, 2027</small>
     </div>
 
     <div class="card">
       <small>ปลายทาง</small>
-      <div class="metric">Vientiane</div>
-      <small>ลาว</small>
+      <div class="metric">นครนากยก</div>
+      <small>นครนายก</small>
     </div>
 
     <div class="card">
@@ -390,22 +390,22 @@ footer {
     <div class="row">
       <div>
         <small>การออกเดินทาง</small>
-        <p><b>กรุงเทพฯ</b><br>17 มีนาคม</p>
+        <p><b>กรุงเทพฯ</b><br>30 มกราคม</p>
       </div>
 
       <div>
         <small>ปลายทาง</small>
-        <p><b>Khamsavath Station</b><br>เวียงจันทน์</p>
+        <p><b>บ้านคุณยายแค้มปิ้ง นครนายก</b><br>นครนายก</p>
       </div>
 
       <div>
         <small>กลับ</small>
-        <p><b>กรุงเทพฯ</b><br>20 มีนาคม</p>
+        <p><b>กรุงเทพฯ</b><br>31 มกราคม</p>
       </div>
     </div>
 
     <p class="map-note">
-      โปรดตรวจสอบตารางและเวลาเดินรถจริงก่อนจอง
+      โปรดตรวจสอบตารางแพลนและเวลาเดินรถจริง
     </p>
   </div>
 
@@ -434,9 +434,9 @@ footer {
   <h2 class="section-title">กำหนดการเดินทาง</h2>
 
   <div class="day">
-    <h3>DAY 01 · 17 MARCH · DEPARTURE</h3>
-    <p>ออกเดินทางจากกรุงเทพฯ มุ่งหน้าสู่เวียงจันทน์</p>
-    <span class="tag">Departure</span>
+    <h3>DAY 01 · 30 มกราคม</h3>
+    <p>ออกเดินทางจากกรุงเทพฯ มุ่งหน้าสู่นครนายก</p>
+    <span class="tag">ออกเดินทาง</span>
   </div>
 
   <div class="day">
@@ -504,10 +504,9 @@ footer {
       <div>
         <label for="expenseCategory">หมวดหมู่</label>
         <select id="expenseCategory">
-          <option>ขนส่ง</option>
-          <option>โรงแรม</option>
-          <option>อาหาร</option>
-          <option>ช็อปปิ้ง/ร้านค้า</option>
+          <option>ค่าที่พัก</option>
+          <option>ค่าอาหาร</option>
+          <option>ค่าเบียร์</option>
           <option>กิจกรรม</option>
           <option>อื่นๆ</option>
         </select>
@@ -604,7 +603,7 @@ footer {
 
 </main>
 
-<footer>TRAVEL 2027 · YOUR JOURNEY, YOUR STORY</footer>
+<footer>TRAVEL TRIP 2027 · WATCHARAPOL DESIGN </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -613,10 +612,10 @@ footer {
    1. SUPABASE CONFIGURATION
 ========================================= */
 
-const SUPABASE_URL = "https://hywwokybdusmgjrmaozh.supabase.co";
+const SUPABASE_URL = "https://kqrxvftvgznfszcpxnwx.supabase.co";
 
 // ใช้ Publishable Key สำหรับ Frontend เท่านั้น
-const SUPABASE_KEY = "sb_publishable_-6FZUqft8s7BBkDu1UazWw_wO8L4jQh";
+const SUPABASE_KEY = "sb_publishable_2OE3Qe9cIeDrzXOFAsA8WQ_ISJY9S4U";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -629,28 +628,6 @@ const supabaseClient = window.supabase.createClient(
 ========================================= */
 
 const KEY = "travel2027_luxury_data";
-
-const defaultTasks = [
-  "ตรวจสอบและจองตั๋วรถไฟ",
-  "จองโรงแรม",
-  "ตรวจสอบหนังสือเดินทาง",
-  "เตรียมเสื้อผ้าและรองเท้า",
-  "เตรียมยาประจำตัวและยาสามัญ",
-  "แลกเงินกีบลาว",
-  "เตรียมอินเทอร์เน็ต / SIM",
-  "ตรวจสอบประกันการเดินทาง",
-  "เตรียมอุปกรณ์ชาร์จและ Power Bank",
-  "ตรวจสอบสภาพอากาศก่อนเดินทาง"
-];
-
-const defaultDocs = [
-  "หนังสือเดินทาง",
-  "ตั๋วรถไฟไป–กลับ",
-  "เอกสารยืนยันการจองโรงแรม",
-  "ประกันการเดินทาง",
-  "เอกสารสำหรับเด็ก (ถ้ามีและจำเป็น)",
-  "สำเนาเอกสารสำคัญ"
-];
 
 function loadData() {
   try {
