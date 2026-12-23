@@ -1791,8 +1791,21 @@ subscribeBudgetRealtime();
 <!-- =========================================
      22. SERVICE WORKER / PWA
 ========================================= -->
-
+  
+  <!-- TEST --> 
 <script>
+  <!-- TEST --> 
+function sortPlacesByNumber(places) {
+    return [...places].sort((a, b) => {
+        const getNumber = (name) => {
+            const match = String(name).match(/^\s*(\d+)\s*[.)-]/);
+            return match ? Number(match[1]) : Infinity;
+        };
+
+        return getNumber(a.name) - getNumber(b.name);
+    });
+}
+
 if ("serviceWorker" in navigator) {
 
   window.addEventListener("load", () => {
